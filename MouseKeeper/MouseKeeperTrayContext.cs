@@ -18,6 +18,7 @@ namespace MouseKeeper
         private ToolStripMenuItem _startWithWindowsMenuItem;
         private ToolStripMenuItem _keepTeamsActiveMenuItem;
         private System.Windows.Forms.Timer _activityTimer;
+        private Random _random;
 
         // Tracks whether we loaded a custom icon from a file (so we know if we need to dispose it)
         // SystemIcons.Application doesn't need disposal, but file-loaded icons do
@@ -91,9 +92,12 @@ namespace MouseKeeper
             // Allow left-click to show menu (in addition to right-click which is default)
             _trayIcon.MouseUp += OnTrayIconMouseUp;
 
+            // Initialize random number generator for variable timer intervals
+            _random = new Random();
+
             // Initialize activity timer for keeping Teams active
             _activityTimer = new System.Windows.Forms.Timer();
-            _activityTimer.Interval = 150000; // 2.5 minutes (well within Teams' 5-minute idle threshold)
+            _activityTimer.Interval = GetRandomInterval(); // Random interval between 30 seconds and 3 minutes
             _activityTimer.Tick += OnActivityTimerTick;
 
             // Subscribe to Windows session switch events (lock/unlock)
@@ -132,6 +136,17 @@ namespace MouseKeeper
         {
             // Calling with only ES_CONTINUOUS clears the previous state
             SetThreadExecutionState(ES_CONTINUOUS);
+        }
+
+        /// <summary>
+        /// Generates a random interval between 30 seconds and 3 minutes.
+        /// </summary>
+        /// <returns>Random interval in milliseconds between 30000 and 180000</returns>
+        private int GetRandomInterval()
+        {
+            // 30 seconds = 30,000 ms
+            // 3 minutes = 180,000 ms
+            return _random.Next(30000, 180001);
         }
 
         /// <summary>
@@ -381,11 +396,13 @@ namespace MouseKeeper
         }
 
         /// <summary>
-        /// Called when the timer ticks (every 2.5 minutes) to simulate user activity.
+        /// Called when the timer ticks to simulate user activity and set the next random interval.
         /// </summary>
         private void OnActivityTimerTick(object sender, EventArgs e)
         {
             SimulateActivity();
+            // Set next interval to a random value between 30 seconds and 3 minutes
+            _activityTimer.Interval = GetRandomInterval();
         }
 
         /// <summary>
