@@ -46,3 +46,24 @@ artifacts/
 *.swo
 *~
 .DS_Store
+
+# Memory profiling and testing
+*.dmprof
+*.nprof
+*.etl
+*.etl.zip
+dmprof-*.zip
+
+# Visual Studio diagnostics
+.diagnostics/
+*.diagsession
+
+# Test results and coverage
+TestResults/
+*.trx
+*.coverage
+*.coveragexml
+
+# Local development
+local-settings.json
+*.local.config
